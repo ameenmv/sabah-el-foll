@@ -82,7 +82,7 @@ onBeforeUnmount(() => { st?.kill(); ctx?.revert(); io?.disconnect(); ro?.disconn
 </script>
 
 <template>
-  <section id="pot" ref="root" class="pot" :style="{ height: spots.length * 110 + 'vh', '--glow': spots[active].glow }">
+  <section id="pot" ref="root" class="pot" :style="{ height: `calc(var(--H) * ${spots.length * 1.1})`, '--glow': spots[active].glow }">
     <div class="stick">
       <div class="glow" aria-hidden="true" />
       <Transition name="num">
@@ -118,15 +118,15 @@ onBeforeUnmount(() => { st?.kill(); ctx?.revert(); io?.disconnect(); ro?.disconn
 
 <style scoped>
 .pot { position: relative; }
-.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.stick { position: sticky; top: 0; height: var(--H); overflow: hidden; }
 .glow { position: absolute; inset: 0; background: radial-gradient(50% 55% at 50% 62%, var(--glow), transparent 70%); transition: background 1s; }
 .ghost {
-  position: absolute; left: 50%; top: 56%; translate: -50% -50%; font-size: min(70vh, 60vw); line-height: 1;
+  position: absolute; left: 50%; top: 56%; translate: -50% -50%; font-size: min(calc(var(--H) * 0.7), 60vw); line-height: 1;
   color: transparent; -webkit-text-stroke: 1.5px #17130F14; pointer-events: none;
 }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .gl.on { opacity: 1; }
-.fallback { position: absolute; left: 50%; top: 58%; width: min(52vh, 80vw); translate: -50% -50%; }
+.fallback { position: absolute; left: 50%; top: 58%; width: min(calc(var(--H) * 0.52), 80vw); translate: -50% -50%; }
 .head { position: absolute; top: 96px; inset-inline: 0; text-align: center; transform-origin: 50% 0; z-index: 2; pointer-events: none; }
 .head .h2 { margin-top: 8px; font-size: clamp(2.6rem, 6vw, 5.6rem); }
 .index { position: absolute; inset-inline-start: var(--gutter); top: 50%; translate: 0 -30%; width: min(280px, 24vw); list-style: none; display: grid; gap: 4px; z-index: 2; }

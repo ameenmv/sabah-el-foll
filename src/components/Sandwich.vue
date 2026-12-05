@@ -110,11 +110,11 @@ onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.d
 </template>
 
 <style scoped>
-.sw { height: 560vh; position: relative; background: #17120E; color: #F6F1E7; }
-.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.sw { height: calc(var(--H) * 5.6); position: relative; background: #17120E; color: #F6F1E7; }
+.stick { position: sticky; top: 0; height: var(--H); overflow: hidden; }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .gl.on { opacity: 1; }
-.poster { position: absolute; left: 50%; top: 50%; width: min(46vh, 70vw); translate: -50% -50%; filter: drop-shadow(0 30px 40px #0008); }
+.poster { position: absolute; left: 50%; top: 50%; width: min(calc(var(--H) * 0.46), 70vw); translate: -50% -50%; filter: drop-shadow(0 30px 40px #0008); }
 
 .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .lines path { fill: none; stroke: #F6F1E766; stroke-width: 1; }
@@ -126,20 +126,20 @@ onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.d
 .label strong { font-size: clamp(1.15rem, 1.7vw, 1.6rem); color: var(--amber); line-height: 1.2; }
 .label span { font-size: .9rem; color: #F6F1E7a6; line-height: 1.6; }
 
-.intro { position: absolute; top: 20vh; inset-inline-start: var(--gutter); max-width: 520px; }
+.intro { position: absolute; top: calc(var(--H) * 0.2); inset-inline-start: var(--gutter); max-width: 520px; }
 .intro .kicker { color: #F6F1E799; }
 .intro .kicker::before { background: var(--amber); }
 .intro h2 { font-size: clamp(3rem, 7vw, 7rem); line-height: 1.05; margin: 12px 0 16px; }
 .intro .mark { color: var(--ink); }
 .sub { color: #F6F1E7aa; }
-.mid { position: absolute; bottom: 6vh; inset-inline: 0; font-size: clamp(1.5rem, 2.6vw, 2.4rem); text-align: center; color: #F6F1E7; }
-.outro { position: absolute; bottom: 7vh; inset-inline: 0; text-align: center; }
+.mid { position: absolute; bottom: calc(var(--H) * 0.06); inset-inline: 0; font-size: clamp(1.5rem, 2.6vw, 2.4rem); text-align: center; color: #F6F1E7; }
+.outro { position: absolute; bottom: calc(var(--H) * 0.07); inset-inline: 0; text-align: center; }
 .outro h3 { font-size: clamp(2.2rem, 5vw, 4.6rem); color: var(--amber); }
 .outro p { color: #F6F1E7aa; margin-top: 18px; }
 
 @media (max-width: 760px) {
   .label span { display: none; }
   .label strong { font-size: .95rem; }
-  .intro { top: 14vh; }
+  .intro { top: calc(var(--H) * 0.14); }
 }
 </style>

@@ -72,8 +72,8 @@ onBeforeUnmount(() => { st?.kill(); cancelAnimationFrame(raf); if (onMove) remov
 </template>
 
 <style scoped>
-.street { height: 400vh; position: relative; background: var(--paper); }
-.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; isolation: isolate; }
+.street { height: calc(var(--H) * 4); position: relative; background: var(--paper); }
+.stick { position: sticky; top: 0; height: var(--H); overflow: hidden; isolation: isolate; }
 .frame { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
 .ly, .say, .cartwrap { will-change: transform; }
 /* التأخير الناعم للماوس بس، مش على اللمس */
@@ -81,20 +81,20 @@ onBeforeUnmount(() => { st?.kill(); cancelAnimationFrame(raf); if (onMove) remov
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform-origin: 50% 80%; z-index: 0; }
 .houses { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform-origin: 50% 70%; z-index: 1; }
 /* الكلام بين البيوت والعربية */
-.say { position: absolute; inset-inline: 0; top: 17vh; text-align: center; z-index: 2; color: var(--ink); transform-origin: 50% 30%; }
+.say { position: absolute; inset-inline: 0; top: calc(var(--H) * 0.17); text-align: center; z-index: 2; color: var(--ink); transform-origin: 50% 30%; }
 .time { font-size: .95rem; color: var(--ink-2); margin-bottom: 6px; }
 .line { font-size: clamp(2.6rem, 7vw, 7rem); line-height: 1.08; text-shadow: 0 2px 30px #F6F1E7aa; }
 .line > span { display: block; transition: opacity .4s; }
-.cartwrap { position: absolute; left: 50%; bottom: 4vh; width: min(34vw, 520px); margin-left: calc(min(34vw, 520px) / -2); transform-origin: 50% 100%; z-index: 3; }
+.cartwrap { position: absolute; left: 50%; bottom: calc(var(--H) * 0.04); width: min(34vw, 520px); margin-left: calc(min(34vw, 520px) / -2); transform-origin: 50% 100%; z-index: 3; }
 .cart { width: 100%; filter: drop-shadow(0 30px 40px #3A1F0E44); }
-.people { scale: -1 1; position: absolute; right: -2vw; bottom: -3vh; width: min(46vw, 760px); transform-origin: 50% 100%; z-index: 4; filter: drop-shadow(0 20px 30px #3A1F0E33); }
+.people { scale: -1 1; position: absolute; right: -2vw; bottom: calc(var(--H) * -0.03); width: min(46vw, 760px); transform-origin: 50% 100%; z-index: 4; filter: drop-shadow(0 20px 30px #3A1F0E33); }
 
 @media (max-width: 760px) {
   /* على الموبايل بنستخدم نسخة طولية من البيوت */
   .houses { object-position: 50% 100%; transform-origin: 50% 60%; }
-  .say { top: 13vh; }
-  .cartwrap { width: 72vw; margin-left: -36vw; bottom: 8vh; }
-  .people { width: 78vw; right: -26vw; bottom: -1vh; }
+  .say { top: calc(var(--H) * 0.13); }
+  .cartwrap { width: 72vw; margin-left: -36vw; bottom: calc(var(--H) * 0.08); }
+  .people { width: 78vw; right: -26vw; bottom: calc(var(--H) * -0.01); }
   /* الظلال بتتعاد كل فريم وهي بتكبر: تقيلة على الموبايل */
   .cart, .people { filter: none; }
   .line { text-shadow: none; }

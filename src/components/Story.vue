@@ -42,7 +42,7 @@ onBeforeUnmount(() => ctx?.revert())
 </template>
 
 <style scoped>
-.story { position: relative; z-index: 2; background: var(--paper); margin-top: -100vh; margin-top: -100lvh; min-height: 100lvh; padding-top: clamp(80px, 9vw, 130px);
+.story { position: relative; z-index: 2; background: var(--paper); margin-top: calc(var(--H) * -1); min-height: var(--H); padding-top: clamp(80px, 9vw, 130px);
   border-radius: 44px 44px 0 0; box-shadow: 0 -40px 80px #3A1F0E2e; }
 .story { display: grid; grid-template-columns: minmax(180px, 1fr) 3fr; gap: 6vw; align-items: start; }
 .side { position: sticky; top: 120px; display: grid; gap: 16px; }
