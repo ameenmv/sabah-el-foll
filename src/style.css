@@ -1,0 +1,30 @@
+:root {
+  --green: #1F7A4D;
+  --green-deep: #0F4A2E;
+  --amber: #FFC72C;
+  --red: #D7263D;
+  --brown: #5B3A1E;
+  --bread: #F6E7C8;
+  --alu: #C9CED3;
+  --display: 'Lalezar', system-ui, sans-serif;
+  --body: 'Readex Pro', system-ui, sans-serif;
+  --painted: 3px 3px 0 var(--red), 6px 6px 0 var(--brown);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bread); color: var(--brown); font-family: var(--body); }
+body { font-size: 18px; line-height: 1.7; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+button { font: inherit; cursor: pointer; border: 0; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+.display { font-family: var(--display); font-weight: 400; line-height: 1.05; }
+.section { padding: clamp(80px, 12vw, 160px) clamp(20px, 6vw, 96px); }
+.eyebrow { font-family: var(--display); color: var(--red); font-size: 1.25rem; }
+.btn {
+  font-family: var(--display); font-size: 1.4rem; padding: .5em 1.4em .4em;
+  background: var(--amber); color: var(--brown); border-radius: 999px;
+  box-shadow: 0 4px 0 var(--brown); transition: transform .12s, box-shadow .12s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brown); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
