@@ -82,7 +82,7 @@ function shareCard() {
       <div class="slots">
         <button v-for="(t, i) in pats" :key="i" class="pat" :class="[stageOf(t.p), { hidden: t.wait > 0 && state === 'playing' }]"
           :aria-label="`طعمية ${i + 1}`" @pointerdown="flip(t)">
-          <img v-if="imgs" :src="`/img/taameya-${stageOf(Math.min(t.p, 1))}.png`" alt="" draggable="false" @error="imgs = false" />
+          <img v-if="imgs" :src="`/img/taameya-${stageOf(Math.min(t.p, 1))}.webp`" alt="" draggable="false" @error="imgs = false" />
           <span v-else class="disc" :style="{ background: colors[stageOf(Math.min(t.p, 1))] }" />
         </button>
       </div>

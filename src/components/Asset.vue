@@ -6,7 +6,7 @@ const missing = ref(false)
 </script>
 
 <template>
-  <img v-if="!missing" :src="`/img/${props.name}.png`" :alt="alt" @error="missing = true" draggable="false" />
+  <img v-if="!missing" :src="`/img/${props.name}.webp`" :alt="alt" @error="missing = true" draggable="false" />
   <div v-else class="ph" :style="{ aspectRatio: ratio }" role="img" :aria-label="alt">
     <span>{{ props.name }}.png</span>
   </div>
