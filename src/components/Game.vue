@@ -112,8 +112,7 @@ function shareCard() {
 .hud b { font-family: var(--display); font-size: 1.6rem; color: var(--amber); }
 .hud span:nth-child(2) { color: var(--red); letter-spacing: 4px; font-size: 1.4rem; }
 .hud i { color: #F6E7C855; font-style: normal; }
-.pan { position: relative; width: min(620px, 92vw); aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
-  background: radial-gradient(circle, #f2b83a 0%, #c9861a 55%, #2b2b2b 57%, #111 70%); }
+.pan { position: relative; width: min(620px, 92vw); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
 .pan-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; color: transparent; }
 .pan-img:is(div) { display: none; }
 .slots { position: absolute; inset: 22%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; }

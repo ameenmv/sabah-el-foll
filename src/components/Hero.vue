@@ -38,7 +38,7 @@ onMounted(() => {
 .title { display: grid; justify-items: center; font-size: clamp(4.5rem, 15vw, 13rem); text-shadow: var(--painted); }
 .w1 { color: var(--amber); }
 .w2 { color: var(--bread); margin-top: -.15em; }
-.cart { width: min(560px, 80vw); margin-block: -.35em; position: relative; z-index: 2; color: var(--bread); cursor: pointer; }
+.cart { width: min(560px, 80vw); margin-block: -.3em -.12em; position: relative; z-index: 2; color: var(--bread); cursor: pointer; }
 .steam { position: absolute; top: 2%; left: 50%; width: 60px; height: 80px; translate: -50% -100%; opacity: 0;
   background: radial-gradient(closest-side, #ffffffaa, transparent); filter: blur(6px); transition: opacity .4s, translate .8s; }
 .cart:hover .steam { opacity: 1; translate: -50% -130%; }

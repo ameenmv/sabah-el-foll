@@ -20,7 +20,7 @@ onMounted(() => {
   <section id="story" ref="root" class="section story">
     <p class="eyebrow">الحكاية</p>
     <p class="display big">
-      <span v-for="(w, i) in words" :key="i" class="word" :class="{ hot: hot.includes(w) }">{{ w }} </span>
+      <span v-for="(w, i) in words" :key="i" class="word" :class="{ hot: hot.includes(w) }">{{ w + ' ' }}</span>
     </p>
     <div class="queue" aria-hidden="true">
       <div v-for="c in customers" :key="c" class="cust"><Asset :name="c" ratio="2/3" /></div>
