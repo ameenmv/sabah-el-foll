@@ -1,46 +1,80 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { gsap } from 'gsap'
 import Asset from './Asset.vue'
+
 const root = ref(null)
-const bulbs = Array.from({ length: 14 })
+let ctx, onMove
 onMounted(() => {
-  // اللحظة الوحيدة اللي بتتحرك لوحدها: اللمبات بتنوّر واحدة ورا التانية
-  gsap.fromTo(root.value.querySelectorAll('.bulb'),
-    { opacity: .15, scale: .7 },
-    { opacity: 1, scale: 1, duration: .35, stagger: .09, ease: 'back.out(3)', delay: .3 })
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  ctx = gsap.context(() => {
+    // الدخول: الكلمتين بيطلعوا من ورا خط، والعربية بتقف بينهم
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from('.l1 > span', { yPercent: 110, duration: 1.4 }, 0.1)
+      .from('.l2 > span', { yPercent: 60, opacity: 0, duration: 1.4 }, 0.22)
+      .from('.cart', { y: -60, opacity: 0, duration: 1.4, ease: 'bounce.out' }, 1.1)
+      .from('.meta > *, .foot > *', { y: 16, opacity: 0, duration: 1, stagger: 0.06 }, 0.8)
+
+    // السكرول: الكلمتين بيبعدوا عن بعض والعربية بتقرّب
+    gsap.timeline({ scrollTrigger: { trigger: root.value, start: 'top top', end: 'bottom top', scrub: true } })
+      .to('.l1', { xPercent: 22 }, 0)
+      .to('.l2', { xPercent: -22 }, 0)
+      .to('.cart', { yPercent: -6, scale: 1.06 }, 0)
+      .to('.meta, .foot', { opacity: 0 }, 0)
+
+    if (!matchMedia('(pointer: coarse)').matches) {
+      const rx = gsap.quickTo('.cart-tilt', 'rotationY', { duration: 1, ease: 'power3.out' })
+      const ry = gsap.quickTo('.cart-tilt', 'rotationX', { duration: 1, ease: 'power3.out' })
+      onMove = (e) => { rx((e.clientX / innerWidth - 0.5) * 14); ry(-(e.clientY / innerHeight - 0.5) * 8) }
+      addEventListener('pointermove', onMove)
+    }
+  }, root.value)
 })
+onBeforeUnmount(() => { ctx?.revert(); if (onMove) removeEventListener('pointermove', onMove) })
 </script>
 
 <template>
   <section id="top" ref="root" class="hero">
-    <div class="bulbs" aria-hidden="true"><span v-for="(_, i) in bulbs" :key="i" class="bulb" /></div>
+    <div class="meta wrap">
+      <span>الحلقة ١ من «الشارع المصري»</span>
+      <span>٥:٤٥ الصبح · أي شارع في مصر</span>
+    </div>
 
-    <h1 class="display title">
-      <span class="w1">صبـــــــاح</span>
-      <span class="cart"><Asset name="cart" alt="عربية فول مصرية" ratio="3/2" /><i class="steam" /></span>
-      <span class="w2">الفـــــــل</span>
+    <h1 class="title display" aria-label="صباح الفل">
+      <span class="line l1"><span>صبـــــــاح</span></span>
+      <span class="line l2"><span>الفــ<span class="gap">ـــــــ<span class="cart"><span class="cart-tilt"><Asset name="cart" alt="عربية فول مصرية" ratio="3/2" /></span></span></span>ــل</span></span>
     </h1>
 
-    <p class="lead">من قبل الشمس ما تطلع، القدرة على النار.<br />والطابور بيبدأ.</p>
-    <a href="#game" class="btn">اقلب الطعمية</a>
+    <div class="foot wrap">
+      <p>من قبل الشمس ما تطلع، القدرة على النار.<br />والطابور بيبدأ.</p>
+      <a href="#story" class="scroll"><i /> انزل</a>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.hero {
-  min-height: 100svh; background: radial-gradient(120% 80% at 50% 0%, var(--green) 0%, var(--green-deep) 100%);
-  color: var(--bread); display: grid; place-items: center; text-align: center; padding: 120px 20px 60px; position: relative; overflow: hidden;
+.hero { min-height: 100svh; position: relative; display: grid; grid-template-rows: auto 1fr auto; padding-top: 96px; overflow: clip; perspective: 1400px; }
+.meta { display: flex; justify-content: space-between; font-size: .85rem; color: var(--ink-2); }
+.title { align-self: center; display: grid; justify-items: center; font-weight: 900; font-size: clamp(4.5rem, 16vw, 17rem); line-height: .92; letter-spacing: -0.02em; }
+/* الخط ليه ديول طويلة تحت (زي الحاء)، فبنسيب لها مكان بدل ما تتقص */
+.line { display: block; padding-block: .08em .32em; margin-bottom: -.26em; }
+.l1 { overflow: clip; }
+.line > span { display: block; }
+.l2 span { color: var(--green); }
+.gap { position: relative; }
+/* العربية واقفة على خط الكشيدة نفسه (--seat بتتظبط على حسب الخط) */
+.cart { position: absolute; left: 50%; bottom: var(--seat, .385em); width: 1.5em; translate: -50% 0; z-index: 2; }
+.cart :deep(img) { width: 100%; }
+.cart-tilt { transform-style: preserve-3d; filter: drop-shadow(0 40px 40px #17130F2e); }
+.foot { display: flex; justify-content: space-between; align-items: end; padding-bottom: 28px; gap: 20px; }
+.foot p { font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 30ch; line-height: 1.6; }
+.scroll { display: inline-flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--ink-2); text-decoration: none; }
+.scroll i { width: 1px; height: 36px; background: var(--ink); position: relative; overflow: hidden; }
+.scroll i::after { content: ''; position: absolute; inset: 0; background: var(--paper); animation: drip 1.8s var(--ease) infinite; }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@media (max-width: 760px) {
+  .meta span:last-child { display: none; }
+  .title { font-size: 17.5vw; }
+  .scroll { display: none; }
 }
-.bulbs { position: absolute; top: 90px; inset-inline: 6vw; display: flex; justify-content: space-between; }
-.bulbs::before { content: ''; position: absolute; inset: 8px 0 auto; border-top: 2px solid #ffffff33; }
-.bulb { width: 18px; height: 18px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 18px 4px #FFC72C99; position: relative; }
-.title { display: grid; justify-items: center; font-size: clamp(4.5rem, 15vw, 13rem); text-shadow: var(--painted); }
-.w1 { color: var(--amber); }
-.w2 { color: var(--bread); margin-top: -.15em; }
-.cart { width: min(560px, 80vw); margin-block: -.3em -.12em; position: relative; z-index: 2; color: var(--bread); cursor: pointer; }
-.steam { position: absolute; top: 2%; left: 50%; width: 60px; height: 80px; translate: -50% -100%; opacity: 0;
-  background: radial-gradient(closest-side, #ffffffaa, transparent); filter: blur(6px); transition: opacity .4s, translate .8s; }
-.cart:hover .steam { opacity: 1; translate: -50% -130%; }
-.lead { font-size: clamp(1.1rem, 2vw, 1.5rem); margin: 28px 0; max-width: 32ch; }
 </style>

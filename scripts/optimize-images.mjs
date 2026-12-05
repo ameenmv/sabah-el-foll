@@ -5,7 +5,7 @@ import { readdir, mkdir } from 'node:fs/promises'
 
 const SRC = 'assets-src', OUT = 'public/img'
 // أقصى عرض لكل نوع صورة حسب حجمها على الشاشة
-const sizeFor = (f) => f.startsWith('taameya') ? 360 : f.startsWith('plate') ? 560 : f.startsWith('customer') ? 480 : 1200
+const sizeFor = (f) => (f.startsWith('street') || f.startsWith('st-')) ? 2000 : (f.startsWith('bread') || f.startsWith('sandwich')) ? 420 : f.startsWith('taameya') ? 360 : f.startsWith('plate') ? 560 : f.startsWith('customer') ? 480 : 1200
 await mkdir(OUT, { recursive: true })
 for (const f of (await readdir(SRC)).filter((f) => f.endsWith('.png'))) {
   const info = await sharp(`${SRC}/${f}`)

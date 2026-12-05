@@ -1,30 +1,68 @@
+/* خط ثمانية: مجاني ومسموح تجاريًا، بس ممنوع إعادة توزيع ملفاته (الريبو private) */
+@font-face { font-family: 'Thmanyah Sans'; src: url('/fonts/thmanyahsans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Thmanyah Sans'; src: url('/fonts/thmanyahsans-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Thmanyah Sans'; src: url('/fonts/thmanyahsans-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Thmanyah Sans'; src: url('/fonts/thmanyahsans-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyahserifdisplay-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyahserifdisplay-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+/* ورق، حبر، ولون واحد: أخضر عربية الفول. الأصفر للماركر بس.
+   الخط: لو نزّلنا Thmanyah نغيّر --display و--body بس */
 :root {
-  --green: #1F7A4D;
-  --green-deep: #0F4A2E;
-  --amber: #FFC72C;
-  --red: #D7263D;
-  --brown: #5B3A1E;
-  --bread: #F6E7C8;
-  --alu: #C9CED3;
-  --display: 'Lalezar', system-ui, sans-serif;
-  --body: 'Readex Pro', system-ui, sans-serif;
-  --painted: 3px 3px 0 var(--red), 6px 6px 0 var(--brown);
+  --paper: #F6F1E7;
+  --paper-2: #EDE5D3;
+  --ink: #17130F;
+  --ink-2: #6B6157;
+  --line: #17130F1F;
+  --green: #1D6B44;
+  --green-deep: #0D3A25;
+  --amber: #FFC531;
+  --red: #C8372D;
+  --brown: #6A4422;
+  --display: 'Thmanyah Serif Display', 'Thmanyah Sans', serif;
+  --sans: 'Thmanyah Sans', system-ui, sans-serif;
+  --body: 'Thmanyah Sans', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --r: 28px;
+  --gutter: clamp(16px, 5vw, 72px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bread); color: var(--brown); font-family: var(--body); }
-body { font-size: 18px; line-height: 1.7; overflow-x: hidden; }
+html { background: var(--paper); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+body { font-size: 18px; line-height: 1.75; overflow-x: clip; }
 img { display: block; max-width: 100%; }
-button { font: inherit; cursor: pointer; border: 0; }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
-.display { font-family: var(--display); font-weight: 400; line-height: 1.05; }
-.section { padding: clamp(80px, 12vw, 160px) clamp(20px, 6vw, 96px); }
-.eyebrow { font-family: var(--display); color: var(--red); font-size: 1.25rem; }
-.btn {
-  font-family: var(--display); font-size: 1.4rem; padding: .5em 1.4em .4em;
-  background: var(--amber); color: var(--brown); border-radius: 999px;
-  box-shadow: 0 4px 0 var(--brown); transition: transform .12s, box-shadow .12s;
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 6px; }
+::selection { background: var(--amber); color: var(--ink); }
+
+.display { font-family: var(--display); font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; }
+.wrap { padding-inline: var(--gutter); }
+.section { padding: clamp(96px, 14vw, 200px) var(--gutter); }
+.kicker { font-size: .85rem; color: var(--ink-2); display: inline-flex; align-items: center; gap: 10px; }
+.kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.h2 { font-size: clamp(2.8rem, 7.5vw, 7rem); }
+
+/* الماركر: بيتمسح بالأصفر لما توصله */
+.mark {
+  background: linear-gradient(var(--amber), var(--amber)) no-repeat 100% 58% / var(--m, 0%) 78%;
+  padding-inline: .12em; margin-inline: -.06em; border-radius: .12em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brown); }
+.mark.in { --m: 100%; }
+@property --m { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.mark { transition: --m .8s var(--ease); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); font-weight: 700; font-size: 1rem;
+  padding: 14px 24px; border-radius: 999px; background: var(--ink); color: var(--paper); text-decoration: none;
+  transition: transform .3s var(--ease), background .3s;
+}
+.btn:hover { transform: translateY(-2px); background: var(--green); }
+.btn.light { background: var(--paper); color: var(--ink); }
+.btn.light:hover { background: var(--amber); }
+.btn .arr { transition: transform .3s var(--ease); }
+.btn:hover .arr { transform: translateX(-4px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .mark { --m: 100%; }
 }

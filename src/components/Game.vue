@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, computed, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import Asset from './Asset.vue'
 
 // المراحل: نية < 0.45 ≤ دهبي < 0.72 ≤ بني < 1 ≤ محروقة
@@ -40,13 +40,44 @@ function end() {
 function flip(t) {
   if (state.value !== 'playing' || t.wait > 0) return
   const s = stageOf(t.p)
+  if (s !== 'raw') scene?.flip(pats.indexOf(t), s)
   if (s === 'raw') return say('لسه نية يا معلم')
   if (s === 'golden') { score.value++; say(['عاش!', 'دهبي!', 'تسلم إيدك', 'كمان واحد'][score.value % 4]) }
   else if (s === 'brown') say('عدّت شوية…')
   else { lives.value--; say('اتحرقت!'); if (lives.value <= 0) { spawn(t); return end() } }
   spawn(t)
 }
-onBeforeUnmount(() => cancelAnimationFrame(raf))
+// ---- الطعمية 3D (three.js بيتحمّل بس لما توصل للعبة) ----
+const section = ref(null), cv = ref(null), panEl = ref(null), slotsEl = ref(null)
+const is3d = ref(false)
+let scene, io, ro
+function layout() {
+  if (!scene) return
+  const r = panEl.value.getBoundingClientRect()
+  scene.resize(r.width, r.height)
+  ;[...slotsEl.value.children].forEach((b, i) => {
+    const br = b.getBoundingClientRect()
+    scene.placeFromScreen(i, (br.left + br.width / 2 - r.left) / r.width, (br.top + br.height / 2 - r.top) / r.height, br.width)
+  })
+}
+async function boot() {
+  try {
+    const { createFalafelScene } = await import('../three/falafel.js')
+    scene = createFalafelScene(cv.value, { count: pats.length })
+    scene.bind(() => pats.map((t) => ({ p: t.p, wait: t.wait, playing: state.value === 'playing' })))
+    layout(); is3d.value = true; scene.start()
+    ro = new ResizeObserver(layout); ro.observe(panEl.value)
+  } catch (e) { console.warn('3D مش شغال، هنكمّل بالصور', e) }
+}
+onMounted(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !scene) boot()
+    else if (scene) e.isIntersecting ? scene.start() : scene.stop()
+  }, { rootMargin: '300px' })
+  io.observe(section.value)
+})
+onBeforeUnmount(() => { cancelAnimationFrame(raf); io?.disconnect(); ro?.disconnect(); scene?.dispose() })
 
 const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
 
@@ -54,83 +85,134 @@ const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
 function shareCard() {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1080
   const g = c.getContext('2d')
-  g.fillStyle = '#1F7A4D'; g.fillRect(0, 0, 1080, 1080)
+  g.fillStyle = '#0D3A25'; g.fillRect(0, 0, 1080, 1080)
   g.fillStyle = '#FFC72C'; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(90 + i * 82, 90, 14, 0, 7); g.fill() }
   g.textAlign = 'center'; g.direction = 'rtl'
-  g.font = '110px Lalezar'; g.fillStyle = '#F6E7C8'; g.fillText('عملت', 540, 380)
-  g.font = '300px Lalezar'; g.fillStyle = '#D7263D'; g.fillText(ar(score.value), 548, 668); g.fillStyle = '#FFC72C'; g.fillText(ar(score.value), 540, 660)
-  g.font = '110px Lalezar'; g.fillStyle = '#F6E7C8'; g.fillText('ساندوتش طعمية', 540, 820)
-  g.font = '40px "Readex Pro"'; g.fillText('صباح الفل · الشارع المصري ١', 540, 990)
+  g.font = '900 110px "Thmanyah Serif Display"'; g.fillStyle = '#F6E7C8'; g.fillText('عملت', 540, 380)
+  g.font = '900 300px "Thmanyah Serif Display"'; g.fillStyle = '#D7263D'; g.fillText(ar(score.value), 548, 668); g.fillStyle = '#FFC72C'; g.fillText(ar(score.value), 540, 660)
+  g.font = '900 110px "Thmanyah Serif Display"'; g.fillStyle = '#F6E7C8'; g.fillText('ساندوتش طعمية', 540, 820)
+  g.font = '500 40px "Thmanyah Sans"'; g.fillText('صباح الفل · الشارع المصري ١', 540, 990)
   const a = document.createElement('a'); a.download = 'foul-score.png'; a.href = c.toDataURL('image/png'); a.click()
 }
 </script>
 
 <template>
-  <section id="game" class="section game">
-    <p class="eyebrow">العب</p>
-    <h2 class="display h">اقلب الطعمية</h2>
-    <p class="how">دوس على الطعمية لما تبقى <b>دهبي</b>. بدري؟ نية. متأخر؟ اتحرقت. معاك ٣ قلوب.</p>
-
-    <div class="hud">
-      <span>الساندوتشات: <b>{{ ar(score) }}</b></span>
-      <span aria-label="القلوب">{{ '❤'.repeat(Math.max(lives, 0)) }}<i>{{ '♡'.repeat(3 - Math.max(lives, 0)) }}</i></span>
-      <span>أحسن رقم: <b>{{ ar(best) }}</b></span>
+  <section id="game" ref="section" class="section game">
+    <div class="top">
+      <div>
+        <h2 class="h2 display">اقلـــب <span class="mark">الطعـــمية</span></h2>
+      </div>
+      <p class="how">دوس على القرص لما يبقى <b>دهبي</b>. بدري؟ نيّة. متأخر؟ اتحرقت. معاك ٣ فرص.</p>
     </div>
 
-    <div class="pan">
-      <Asset class="pan-img" name="pan" alt="طاسة زيت" />
-      <div class="slots">
-        <button v-for="(t, i) in pats" :key="i" class="pat" :class="[stageOf(t.p), { hidden: t.wait > 0 && state === 'playing' }]"
-          :aria-label="`طعمية ${i + 1}`" @pointerdown="flip(t)">
-          <img v-if="imgs" :src="`/img/taameya-${stageOf(Math.min(t.p, 1))}.webp`" alt="" draggable="false" @error="imgs = false" />
-          <span v-else class="disc" :style="{ background: colors[stageOf(Math.min(t.p, 1))] }" />
-        </button>
+    <div class="frame">
+      <div ref="panEl" class="pan" :class="{ is3d }">
+        <Asset class="pan-img" name="pan" alt="طاسة زيت" />
+        <canvas ref="cv" class="gl" aria-hidden="true" />
+        <div ref="slotsEl" class="slots">
+          <button v-for="(t, i) in pats" :key="i" class="pat" :class="[stageOf(t.p), { hidden: t.wait > 0 && state === 'playing' }]"
+            :aria-label="`طعمية ${i + 1}`" @pointerdown="flip(t)">
+            <img v-if="imgs" :src="`/img/taameya-${stageOf(Math.min(t.p, 1))}.webp`" alt="" draggable="false" @error="imgs = false" />
+            <span v-else class="disc" :style="{ background: colors[stageOf(Math.min(t.p, 1))] }" />
+          </button>
+        </div>
+        <Transition name="pop"><p v-if="toast" class="toast display">{{ toast }}</p></Transition>
       </div>
-      <Transition name="pop"><p v-if="toast" class="toast display">{{ toast }}</p></Transition>
 
-      <div v-if="state !== 'playing'" class="overlay">
-        <template v-if="state === 'over'">
-          <p class="display result">عملت {{ ar(score) }} ساندوتش</p>
-          <p v-if="score && score >= best">رقم جديد يا معلم!</p>
-          <div class="row">
-            <button class="btn" @click="start">العب تاني</button>
-            <button class="btn ghost" @click="shareCard">نزّل النتيجة</button>
-          </div>
-        </template>
-        <button v-else class="btn" @click="start">ولّع النار</button>
-      </div>
+      <Transition name="fade">
+        <div v-if="state !== 'playing'" class="overlay">
+          <template v-if="state === 'over'">
+            <p class="kicker light">خلصت الوردية</p>
+            <p class="display result">{{ ar(score) }} ساندوتش</p>
+            <p v-if="score && score >= best" class="best">رقم جديد يا معلم!</p>
+            <div class="btns">
+              <button class="btn light" @click="start">العب تاني <span class="arr">←</span></button>
+              <button class="btn ghost" @click="shareCard">نزّل النتيجة</button>
+            </div>
+          </template>
+          <template v-else>
+            <p class="display result">الطاسة سخنت.</p>
+            <button class="btn light" @click="start">ولّع النار <span class="arr">←</span></button>
+          </template>
+        </div>
+      </Transition>
+    </div>
+
+    <div class="hud">
+      <span class="sc"><img src="/img/sandwich.webp" alt="" /><small>الساندوتشات</small><b class="display">{{ ar(score) }}</b></span>
+      <span><small>الفرص</small><b class="lives"><i v-for="n in 3" :key="n" :class="{ off: n > lives }" /></b></span>
+      <span><small>أحسن رقم</small><b class="display">{{ ar(best) }}</b></span>
     </div>
   </section>
 </template>
 
 <style scoped>
-.game { background: var(--green-deep); color: var(--bread); text-align: center; }
-.h { font-size: clamp(3rem, 8vw, 7rem); color: var(--amber); text-shadow: var(--painted); margin: 8px 0 12px; }
-.how { max-width: 40ch; margin: 0 auto 28px; }
-.how b { color: var(--amber); }
-.hud { display: flex; justify-content: center; gap: 32px; font-size: 1.1rem; margin-bottom: 20px; flex-wrap: wrap; }
-.hud b { font-family: var(--display); font-size: 1.6rem; color: var(--amber); }
-.hud span:nth-child(2) { color: var(--red); letter-spacing: 4px; font-size: 1.4rem; }
-.hud i { color: #F6E7C855; font-style: normal; }
-.pan { position: relative; width: min(620px, 92vw); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
-.pan-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; color: transparent; }
+.top { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 40px; flex-wrap: wrap; }
+.top .h2 { margin-top: 10px; }
+.how { max-width: 34ch; color: var(--ink-2); }
+.how b { color: var(--ink); }
+.frame {
+  position: relative; border-radius: var(--r); overflow: hidden; height: min(78svh, 760px); display: grid; place-items: center;
+  background: radial-gradient(70% 70% at 50% 45%, #1F5A3B, var(--green-deep));
+}
+.pan { position: relative; height: 92%; aspect-ratio: 1; max-width: 96%; }
+.pan-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 40px 50px #0008); }
 .pan-img:is(div) { display: none; }
-.slots { position: absolute; inset: 22%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; }
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.slots { position: absolute; inset: 22%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; z-index: 2; }
 .slots .pat:nth-child(3) { grid-column: span 2; }
-.pat { width: clamp(80px, 17vw, 130px); aspect-ratio: 1; background: none; border-radius: 50%; transition: transform .1s, opacity .2s; touch-action: manipulation; }
-.pat:active { transform: scale(.9); }
+.pat { width: clamp(70px, 14vh, 130px); aspect-ratio: 1; border-radius: 50%; transition: transform .1s, opacity .2s; touch-action: manipulation; }
+.pat:active { transform: scale(.92); }
 .pat.hidden { opacity: 0; pointer-events: none; }
 .pat img { width: 100%; height: 100%; object-fit: contain; }
-.disc { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 -8px 0 #0003, 0 4px 10px #0006; transition: background .3s; }
-.pat.golden .disc, .pat.golden img { filter: drop-shadow(0 0 14px #FFC72C); }
-.pat.burnt { animation: shake .2s infinite; }
-@keyframes shake { 50% { transform: rotate(4deg); } }
-.toast { position: absolute; top: 8%; inset-inline: 0; font-size: 2.2rem; color: var(--amber); text-shadow: 2px 2px 0 var(--red); pointer-events: none; }
-.pop-enter-active, .pop-leave-active { transition: .25s; }
-.pop-enter-from { opacity: 0; transform: scale(.6); }
-.pop-leave-to { opacity: 0; transform: translateY(-20px); }
-.overlay { position: absolute; inset: 0; border-radius: 50%; background: #0F4A2Ee6; display: grid; place-content: center; gap: 14px; }
-.result { font-size: clamp(2.4rem, 6vw, 4rem); color: var(--amber); }
-.row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.btn.ghost { background: transparent; color: var(--bread); box-shadow: inset 0 0 0 2px var(--bread); }
+.disc { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.is3d .pat img, .is3d .disc { opacity: 0; }
+.toast { position: absolute; top: 4%; inset-inline: 0; text-align: center; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--amber); pointer-events: none; z-index: 3; }
+.pop-enter-active, .pop-leave-active { transition: .35s var(--ease); }
+.pop-enter-from { opacity: 0; transform: translateY(10px) scale(.9); }
+.pop-leave-to { opacity: 0; transform: translateY(-14px); }
+.overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center;
+  background: #0D3A25d9; backdrop-filter: blur(6px); color: var(--paper); }
+.kicker.light { color: #F6F1E799; }
+.kicker.light::before { background: var(--amber); }
+.result { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 900; }
+.best { color: var(--amber); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn.ghost { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px #F6F1E766; }
+.btn.ghost:hover { background: #F6F1E714; }
+.fade-enter-active, .fade-leave-active { transition: opacity .4s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+.hud { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border-radius: var(--r); background: var(--paper-2); }
+.hud span { display: grid; gap: 2px; padding: 18px 22px; }
+.hud span + span { border-inline-start: 1px solid var(--line); }
+.hud small { color: var(--ink-2); font-size: .8rem; }
+.sc { position: relative; padding-inline-end: 90px !important; }
+.sc img { position: absolute; inset-inline-end: 14px; top: 50%; translate: 0 -50%; width: 64px; rotate: -12deg; }
+.hud b { font-size: 1.8rem; line-height: 1.2; }
+.lives { display: flex; gap: 8px; align-items: center; height: 2.2rem; }
+.lives i { width: 14px; height: 14px; border-radius: 50%; background: var(--red); transition: .3s; }
+.lives i.off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+</style>
+<style scoped>
+@media (max-width: 760px) {
+  .top { margin-bottom: 20px; }
+  .how { font-size: .92rem; }
+  /* الفريم مربع بعرض الشاشة، والطاسة تملاه من غير ما تتمط */
+  .frame { height: auto; aspect-ratio: 1 / 1.08; margin-inline: calc(var(--gutter) * -0.5); border-radius: 20px; }
+  .pan { width: 100%; height: auto; max-width: none; container-type: inline-size; }
+  .slots { inset: 18%; }
+  .pat { width: 34cqw; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .toast { top: 2%; font-size: 1.5rem; }
+  .result { font-size: 2.4rem; }
+  .overlay { padding: 20px; }
+  /* العداد يفضل لازق تحت وانت بتلعب */
+  .hud { position: sticky; bottom: 10px; z-index: 5; box-shadow: 0 10px 30px #17130F22; }
+}
+@media (max-width: 560px) {
+  .hud span { padding: 14px 12px; }
+  .hud small { white-space: nowrap; font-size: .72rem; }
+  .hud b { font-size: 1.4rem; }
+  .sc { padding-inline-end: 52px !important; }
+  .sc img { width: 42px; inset-inline-end: 8px; }
+}
 </style>

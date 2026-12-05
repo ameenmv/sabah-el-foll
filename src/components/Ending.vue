@@ -1,19 +1,62 @@
 <script setup>
-import Asset from './Asset.vue'
+// القفلة: «المكـــان» بتتمط مع السكرول، العربية تطلع في الكشيدة، وبعدين ينزل عليها المشمّع وتتقفل
+import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+const root = ref(null)
+const p = ref(0)
+const vw = ref(innerWidth)
+let st
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+
+const stretch = computed(() => ss(0.08, 0.45, p.value))            // المد
+const rise = computed(() => ss(0.3, 0.55, p.value))               // العربية بتطلع
+const outro = computed(() => ss(0.6, 0.75, p.value))
+const maxK = computed(() => (vw.value < 760 ? 9 : 22))
+const kashida = computed(() => 'ـ'.repeat(3 + Math.round(stretch.value * maxK.value)))
+
+const top = () => window.scrollTo({ top: 0, behavior: 'smooth' })
+const onResize = () => (vw.value = innerWidth)
+
+onMounted(() => {
+  st = ScrollTrigger.create({ trigger: root.value, start: 'top top', end: 'bottom bottom', onUpdate: (s) => (p.value = s.progress) })
+  addEventListener('resize', onResize)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) p.value = 1
+})
+onBeforeUnmount(() => { st?.kill(); removeEventListener('resize', onResize) })
 </script>
 
 <template>
-  <footer class="section end">
-    <div class="cart"><Asset name="cart-night" alt="عربية الفول بالليل" ratio="3/2" /></div>
-    <h2 class="display h">بكرة الصبح،<br />نفس المكان.</h2>
-    <a href="#game" class="btn">العب تاني</a>
-    <p class="note">الحلقة ١ من «الشارع المصري». مشروع شخصي، مستوحى من عربيات الفول في كل شارع مصري.</p>
+  <footer ref="root" class="end" aria-label="آخر اليوم">
+    <div class="stick">
+      <h2 class="display h" aria-label="بكرة الصبح، نفس المكان.">
+        <span class="l1">بكـــرة الصبح،</span>
+        <span class="l2"><span class="mark in">نفس المكـ<span class="gap">{{ kashida }}<span class="cart"
+          :style="{ transform: `translateY(${(1 - rise) * 60}%)`, opacity: rise }">
+          <img class="covered" src="/img/cart-covered.webp" alt="عربية الفول متغطية بالمشمّع" />
+        </span></span>ـان.</span></span>
+      </h2>
+
+      <div class="foot" :style="{ opacity: outro, transform: `translateY(${(1 - outro) * 20}px)` }">
+        <p class="closed">اتقفلت. فاتحين ٥:٤٥ الصبح.</p>
+        <button class="btn" @click="top">ارجع للأول <span class="arr">↑</span></button>
+        <small>الحلقة ١ من «الشارع المصري». مشروع شخصي غير رسمي.</small>
+      </div>
+    </div>
   </footer>
 </template>
 
 <style scoped>
-.end { background: #07170F; color: var(--bread); text-align: center; display: grid; justify-items: center; gap: 28px; }
-.cart { width: min(520px, 86vw); color: var(--amber); filter: drop-shadow(0 0 60px #FFC72C44); }
-.h { font-size: clamp(3rem, 8vw, 6.5rem); color: var(--amber); }
-.note { opacity: .6; font-size: .9rem; max-width: 46ch; }
+.end { height: 320vh; position: relative; background: var(--paper); }
+.stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-content: center; justify-items: center; text-align: center; padding-inline: var(--gutter); }
+.h { font-size: clamp(2.6rem, 8.5vw, 8.5rem); line-height: 1.05; margin-top: 16px; white-space: nowrap; }
+.l1, .l2 { display: block; }
+.l2 { padding-top: 1.95em; } /* مكان للعربية فوق الكشيدة */
+.gap { position: relative; }
+.cart { position: absolute; left: 50%; bottom: .385em; width: 2.7em; translate: -50% 0; }
+.cart :deep(img) { width: 100%; filter: drop-shadow(0 30px 30px #17130F2e); }
+.covered { display: block; width: 100%; filter: drop-shadow(0 30px 30px #17130F2e); }
+.foot { margin-top: 48px; display: grid; justify-items: center; gap: 16px; }
+.closed { font-size: 1.1rem; color: var(--ink-2); }
+.foot small { font-size: .78rem; color: var(--ink-2); opacity: .7; }
 </style>
