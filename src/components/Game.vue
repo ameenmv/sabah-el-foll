@@ -92,7 +92,7 @@ function shareCard() {
   g.font = '900 110px "Thmanyah Serif Display"'; g.fillStyle = '#F6E7C8'; g.fillText('عملت', 540, 380)
   g.font = '900 300px "Thmanyah Serif Display"'; g.fillStyle = '#D7263D'; g.fillText(ar(score.value), 548, 668); g.fillStyle = '#FFC72C'; g.fillText(ar(score.value), 540, 660)
   g.font = '900 110px "Thmanyah Serif Display"'; g.fillStyle = '#F6E7C8'; g.fillText('ساندوتش طعمية', 540, 820)
-  g.font = '500 40px "Thmanyah Sans"'; g.fillText('صباح الفل · الشارع المصري ١', 540, 990)
+  g.font = '500 40px "Thmanyah Sans"'; g.fillText('صباح الفل', 540, 990)
   const a = document.createElement('a'); a.download = 'foul-score.png'; a.href = c.toDataURL('image/png'); a.click()
 }
 </script>

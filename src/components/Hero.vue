@@ -36,7 +36,6 @@ onBeforeUnmount(() => { ctx?.revert(); if (onMove) removeEventListener('pointerm
 <template>
   <section id="top" ref="root" class="hero">
     <div class="meta wrap">
-      <span>الحلقة ١ من «الشارع المصري»</span>
       <span>٥:٤٥ الصبح · أي شارع في مصر</span>
     </div>
 

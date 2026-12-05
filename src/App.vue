@@ -45,7 +45,7 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); io?.disconnect(
 
 <template>
   <header class="nav" :class="{ scrolled }">
-    <a href="#top" class="logo display">صباح الفل<small>الشارع المصري · ١</small></a>
+    <a href="#top" class="logo display">صباح الفل</a>
     <nav class="links">
       <a v-for="[h, t] in links" :key="h" :href="h">{{ t }}</a>
     </nav>
@@ -71,10 +71,9 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); io?.disconnect(
 }
 .nav.scrolled { background: #F6F1E7cc; backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 0 0 1px var(--line), 0 10px 30px #17130F0d; }
 .logo { text-decoration: none; font-size: 1.15rem; display: flex; align-items: baseline; gap: 10px; }
-.logo small { font-family: var(--body); font-weight: 500; font-size: .75rem; color: var(--ink-2); }
 .links { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #17130F0a; }
 .links a { text-decoration: none; font-size: .9rem; padding: 6px 16px; border-radius: 999px; transition: background .25s; }
 .links a:hover { background: var(--paper); }
 .cta { padding: 10px 20px; }
-@media (max-width: 760px) { .links { display: none; } .logo small { display: none; } }
+@media (max-width: 760px) { .links { display: none; } }
 </style>

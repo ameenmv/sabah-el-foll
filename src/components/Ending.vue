@@ -40,7 +40,7 @@ onBeforeUnmount(() => { st?.kill(); removeEventListener('resize', onResize) })
       <div class="foot" :style="{ opacity: outro, transform: `translateY(${(1 - outro) * 20}px)` }">
         <p class="closed">اتقفلت. فاتحين ٥:٤٥ الصبح.</p>
         <button class="btn" @click="top">ارجع للأول <span class="arr">↑</span></button>
-        <small>الحلقة ١ من «الشارع المصري». مشروع شخصي غير رسمي.</small>
+        <small>مشروع شخصي غير رسمي.</small>
       </div>
     </div>
   </footer>
