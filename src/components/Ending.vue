@@ -2,6 +2,7 @@
 // القفلة: «المكـــان» بتتمط مع السكرول، العربية تطلع في الكشيدة، وبعدين ينزل عليها المشمّع وتتقفل
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { pinEnd, touch } from '../pin.js'
 
 const root = ref(null)
 const p = ref(0)
@@ -19,7 +20,7 @@ const top = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 const onResize = () => (vw.value = innerWidth)
 
 onMounted(() => {
-  st = ScrollTrigger.create({ trigger: root.value, start: 'top top', end: 'bottom bottom', onUpdate: (s) => (p.value = s.progress) })
+  st = ScrollTrigger.create({ trigger: root.value, start: 'top top', end: pinEnd(root.value), invalidateOnRefresh: true, onUpdate: (s) => (p.value = s.progress) })
   addEventListener('resize', onResize)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) p.value = 1
 })

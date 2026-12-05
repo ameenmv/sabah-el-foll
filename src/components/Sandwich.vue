@@ -3,6 +3,7 @@
 // الأسامي ثابتة في عمودين على الجناب وما بتتحركش، والخط بس هو اللي بيوصل لكل طبقة.
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { pinEnd, touch } from '../pin.js'
 
 const INFO = {
   tahini: { n: 'الطحينة', d: 'بتتحط في الآخر، ومحدش في التاريخ قال «كفاية».' },
@@ -63,7 +64,7 @@ async function boot() {
 
 onMounted(() => {
   st = ScrollTrigger.create({
-    trigger: root.value, start: 'top top', end: 'bottom bottom',
+    trigger: root.value, start: 'top top', end: pinEnd(root.value), invalidateOnRefresh: true,
     onUpdate: (s) => { p.value = s.progress; scene?.progress(s.progress) },
   })
   io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !scene) boot() }, { rootMargin: '250% 0px' })

@@ -3,6 +3,7 @@
 // الحركة بتتكتب على الـ style مباشرة (من غير Vue reactivity) عشان تبقى ناعمة على الموبايل.
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { pinEnd, touch } from '../pin.js'
 
 const root = ref(null), frame = ref(null), sky = ref(null), houses = ref(null), say = ref(null)
 const cart = ref(null), people = ref(null), l1El = ref(null), l2El = ref(null), mark = ref(null), clockEl = ref(null)
@@ -32,7 +33,7 @@ function apply() {
 const queue = () => { if (!raf) raf = requestAnimationFrame(apply) }
 
 onMounted(() => {
-  st = ScrollTrigger.create({ trigger: root.value, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { p = s.progress; apply() } })
+  st = ScrollTrigger.create({ trigger: root.value, start: 'top top', end: pinEnd(root.value), invalidateOnRefresh: true, onUpdate: (s) => { p = s.progress; apply() } })
   apply()
   if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     onMove = (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; queue() }

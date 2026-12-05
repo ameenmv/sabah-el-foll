@@ -4,6 +4,7 @@
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { pinEnd, touch } from '../pin.js'
 import Asset from './Asset.vue'
 
 const spots = [
@@ -46,7 +47,7 @@ async function boot() {
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: 0.9 } })
     STAGES.slice(1).forEach((s, i) => tl.to(scene.params, s, i + 0.55))
     tl.set({}, {}, STAGES.length)
-    ctx.add(() => gsap.to(tl, { progress: 1, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top top', end: 'bottom bottom', scrub: 0.8 } }))
+    ctx.add(() => gsap.to(tl, { progress: 1, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top top', end: pinEnd(root.value), invalidateOnRefresh: true, scrub: touch ? true : 0.8 } }))
     onMove = (e) => scene.pointer(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5)
     addEventListener('pointermove', onMove)
     onLost(cv.value, () => { is3d.value = false; scene?.dispose(); scene = null })
@@ -61,7 +62,7 @@ async function boot() {
 onMounted(() => {
   ctx = gsap.context(() => {}, root.value)
   st = ScrollTrigger.create({
-    trigger: root.value, start: 'top top', end: 'bottom bottom',
+    trigger: root.value, start: 'top top', end: pinEnd(root.value), invalidateOnRefresh: true,
     onUpdate: (s) => {
       const x = s.progress * spots.length
       active.value = Math.min(spots.length - 1, Math.floor(x)); local.value = Math.min(1, x - active.value)
