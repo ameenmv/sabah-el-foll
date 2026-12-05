@@ -44,8 +44,8 @@ onBeforeUnmount(() => { st?.kill(); if (onMove) removeEventListener('pointermove
   <section ref="root" class="street" aria-label="الشارع وقت الفجر">
     <div class="stick">
       <div class="frame" :style="{ clipPath: clip }">
-      <img class="ly sky" src="/img/st-sky.webp" alt="" :style="{ transform: L.sky }" />
-      <img class="ly houses" src="/img/st-houses.webp" alt="" :style="{ transform: L.houses }" />
+      <img class="ly sky" src="/img/st-sky.webp" srcset="/img/st-sky-m.webp 1000w, /img/st-sky.webp 2000w" sizes="100vw" alt="" :style="{ transform: L.sky }" />
+      <img class="ly houses" src="/img/st-houses.webp" srcset="/img/st-houses-m.webp 1000w, /img/st-houses.webp 2000w" sizes="100vw" alt="" :style="{ transform: L.houses }" />
 
       <div class="say" :style="{ transform: L.text }">
         <p class="time">{{ clock }} الصبح</p>
@@ -56,9 +56,9 @@ onBeforeUnmount(() => { st?.kill(); if (onMove) removeEventListener('pointermove
       </div>
 
       <div class="cartwrap" :style="{ transform: L.cart }">
-        <img class="cart" src="/img/st-cart.webp" alt="عربية فول مصرية عليها قدرة فول بتطلع بخار" />
+        <img class="cart" src="/img/st-cart.webp" srcset="/img/st-cart-m.webp 1000w, /img/st-cart.webp 2000w" sizes="(max-width: 760px) 72vw, 34vw" alt="عربية فول مصرية عليها قدرة فول بتطلع بخار" />
       </div>
-      <img class="ly people" src="/img/st-people.webp" alt="٣ زباين مستنيين قدام العربية" :style="{ transform: L.people }" />
+      <img class="ly people" src="/img/st-people.webp" srcset="/img/st-people-m.webp 1000w, /img/st-people.webp 2000w" sizes="(max-width: 760px) 80vw, 46vw" alt="٣ زباين مستنيين قدام العربية" :style="{ transform: L.people }" />
       </div>
 
     </div>

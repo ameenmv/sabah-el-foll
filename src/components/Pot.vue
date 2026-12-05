@@ -36,7 +36,7 @@ async function boot() {
   if (booting) return
   booting = true
   try {
-    const { createPotScene } = await import('../three/pot.js')
+    const [{ createPotScene }, { onLost }] = await Promise.all([import('../three/pot.js'), import('../three/renderer.js')])
     if (!cv.value) { booting = false; return }
     scene = createPotScene(cv.value)
     Object.assign(scene.params, STAGES[0])
@@ -49,10 +49,11 @@ async function boot() {
     ctx.add(() => gsap.to(tl, { progress: 1, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top top', end: 'bottom bottom', scrub: 0.8 } }))
     onMove = (e) => scene.pointer(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5)
     addEventListener('pointermove', onMove)
+    onLost(cv.value, () => { is3d.value = false; scene?.dispose(); scene = null })
     is3d.value = true
     scene.start()
     io.disconnect()
-    io = new IntersectionObserver(([e]) => (e.isIntersecting ? scene.start() : scene.stop()))
+    io = new IntersectionObserver(([e]) => (e.isIntersecting ? scene?.start() : scene?.stop()))
     io.observe(root.value)
   } catch (err) { booting = false; console.warn('القدرة 3D مش شغالة، هنعرض الصور', err) }
 }

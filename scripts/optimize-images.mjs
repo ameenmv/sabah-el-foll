@@ -13,4 +13,10 @@ for (const f of (await readdir(SRC)).filter((f) => f.endsWith('.png'))) {
     .webp({ quality: 82, alphaQuality: 90, effort: 5 })
     .toFile(`${OUT}/${f.replace(/\.png$/, '.webp')}`)
   console.log(f.padEnd(24), `${Math.round(info.size / 1024)} KB`)
+  // نسخة موبايل للصور العريضة (بتتطلب بـ srcset)
+  if (sizeFor(f) > 1200) {
+    const m = await sharp(`${SRC}/${f}`).resize({ width: 1000, withoutEnlargement: true }).webp({ quality: 80, alphaQuality: 88, effort: 5 })
+      .toFile(`${OUT}/${f.replace(/\.png$/, '-m.webp')}`)
+    console.log(' └ mobile'.padEnd(24), `${Math.round(m.size / 1024)} KB`)
+  }
 }

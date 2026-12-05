@@ -19,11 +19,12 @@ const root = ref(null), cv = ref(null)
 const anchors = ref({}) // id → { x, y }
 const p = ref(0)
 const ready = ref(false)
+const failed = ref(false) // مفيش WebGL: نعرض صورة الساندوتش
 const vw = ref(innerWidth), vh = ref(innerHeight)
 let scene, st, io, ro, onMove, booting = false
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-const labelsOn = computed(() => ss(0.3, 0.4, p.value) * (1 - ss(0.66, 0.72, p.value)))
+const labelsOn = computed(() => failed.value ? 0 : ss(0.3, 0.4, p.value) * (1 - ss(0.66, 0.72, p.value)))
 const narrow = computed(() => vw.value < 760)
 const gutter = computed(() => (narrow.value ? 14 : Math.max(24, vw.value * 0.06)))
 const LW = computed(() => (narrow.value ? vw.value * 0.28 : Math.min(280, vw.value * 0.2)))
@@ -43,7 +44,7 @@ async function boot() {
   if (booting) return
   booting = true
   try {
-    const { createSandwichScene } = await import('../three/sandwich.js')
+    const [{ createSandwichScene }, { onLost }] = await Promise.all([import('../three/sandwich.js'), import('../three/renderer.js')])
     if (!cv.value) { booting = false; return }
     scene = createSandwichScene(cv.value)
     const fit = () => { const r = cv.value.getBoundingClientRect(); scene.resize(r.width, r.height); vw.value = r.width; vh.value = r.height }
@@ -52,11 +53,12 @@ async function boot() {
     scene.onFrame((out) => { const m = {}; out.forEach((o) => (m[o.id] = { x: o.x, y: o.y })); anchors.value = m })
     onMove = (e) => scene.pointer(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5)
     addEventListener('pointermove', onMove)
+    onLost(cv.value, () => { ready.value = false; failed.value = true; scene?.dispose(); scene = null })
     ready.value = true
     io.disconnect()
-    io = new IntersectionObserver(([e]) => (e.isIntersecting ? scene.start() : scene.stop()))
+    io = new IntersectionObserver(([e]) => (e.isIntersecting ? scene?.start() : scene?.stop()))
     io.observe(root.value)
-  } catch (err) { booting = false; console.warn('الساندوتش 3D مش شغال', err) }
+  } catch (err) { failed.value = true; console.warn('الساندوتش 3D مش شغال', err) }
 }
 
 onMounted(() => {
@@ -74,6 +76,7 @@ onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.d
   <section id="sandwich" ref="root" class="sw" aria-label="اللي جوه ساندوتش الطعمية">
     <div class="stick">
       <canvas ref="cv" class="gl" :class="{ on: ready }" />
+      <img v-if="failed" class="poster" src="/img/sandwich.webp" alt="ساندوتش طعمية مصري" />
 
       <!-- الخطوط من كل اسم لطبقته -->
       <svg class="lines" :style="{ opacity: labelsOn }" aria-hidden="true">
@@ -110,6 +113,7 @@ onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.d
 .stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .gl.on { opacity: 1; }
+.poster { position: absolute; left: 50%; top: 50%; width: min(46vh, 70vw); translate: -50% -50%; filter: drop-shadow(0 30px 40px #0008); }
 
 .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .lines path { fill: none; stroke: #F6F1E766; stroke-width: 1; }

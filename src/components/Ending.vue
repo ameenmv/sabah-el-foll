@@ -33,7 +33,7 @@ onBeforeUnmount(() => { st?.kill(); removeEventListener('resize', onResize) })
         <span class="l1">بكـــرة الصبح،</span>
         <span class="l2"><span class="mark in">نفس المكـ<span class="gap">{{ kashida }}<span class="cart"
           :style="{ transform: `translateY(${(1 - rise) * 60}%)`, opacity: rise }">
-          <img class="covered" src="/img/cart-covered.webp" alt="عربية الفول متغطية بالمشمّع" />
+          <img class="covered" loading="lazy" decoding="async" src="/img/cart-covered.webp" alt="عربية الفول متغطية بالمشمّع" />
         </span></span>ـان.</span></span>
       </h2>
 

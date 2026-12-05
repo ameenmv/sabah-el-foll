@@ -62,9 +62,10 @@ function layout() {
 }
 async function boot() {
   try {
-    const { createFalafelScene } = await import('../three/falafel.js')
+    const [{ createFalafelScene }, { onLost }] = await Promise.all([import('../three/falafel.js'), import('../three/renderer.js')])
     scene = createFalafelScene(cv.value, { count: pats.length })
     scene.bind(() => pats.map((t) => ({ p: t.p, wait: t.wait, playing: state.value === 'playing' })))
+    onLost(cv.value, () => { is3d.value = false; ro?.disconnect(); scene?.dispose(); scene = null })
     layout(); is3d.value = true; scene.start()
     ro = new ResizeObserver(layout); ro.observe(panEl.value)
   } catch (e) { console.warn('3D مش شغال، هنكمّل بالصور', e) }

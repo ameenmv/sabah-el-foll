@@ -1,6 +1,7 @@
 // مشهد الطعمية 3D: طاسة زيت بتطقطق وفيها ٣ أقراص طعمية بتستوي وبتتقلب
 // اللعبة (Game.vue) هي اللي ماسكة الحالة، والمشهد ده بس بيرسمها
 import * as THREE from 'three'
+import { makeRenderer } from './renderer.js'
 
 // اللون على حسب التسوية: نية ← دهبي ← بني ← محروقة
 const STOPS = [
@@ -44,8 +45,7 @@ function crustTexture() {
 }
 
 export function createFalafelScene(canvas, { count = 3 } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const renderer = makeRenderer(canvas)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
 

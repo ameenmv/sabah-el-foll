@@ -2,6 +2,7 @@
 // مع السكرول: الرغيف بيتفتح نصين، والحشو بيطلع لفوق طبقة طبقة، وبعدين يتقفل ويتلف في ورق جرايد.
 // السكشن بيبعت p (من ٠ لـ ١) والمشهد بيحسب كل حاجة منه.
 import * as THREE from 'three'
+import { makeRenderer } from './renderer.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -50,8 +51,7 @@ const paperTex = () => canvasTex(1024, 512, (g, w, h) => {
 }, [1.4, 1])
 
 export function createSandwichScene(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const renderer = makeRenderer(canvas)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.1

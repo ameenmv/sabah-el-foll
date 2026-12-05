@@ -2,6 +2,7 @@
 // جسم ألومنيوم مصقول، غطا، ودان، مغرفة، فول جوه، نار تحت، وبخار.
 // السكشن بيحرّك "params" مع السكرول، والمشهد بيقرأها كل فريم.
 import * as THREE from 'three'
+import { makeRenderer } from './renderer.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const V = (x, y) => new THREE.Vector2(x, y)
@@ -26,8 +27,7 @@ function brushedTexture() {
 }
 
 export function createPotScene(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  const renderer = makeRenderer(canvas)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.95
