@@ -48,7 +48,7 @@ onBeforeUnmount(() => { st?.kill(); removeEventListener('resize', onResize) })
 
 <style scoped>
 .end { height: 320vh; position: relative; background: var(--paper); }
-.stick { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-content: center; justify-items: center; text-align: center; padding-inline: var(--gutter); }
+.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; display: grid; place-content: center; justify-items: center; text-align: center; padding-inline: var(--gutter); }
 .h { font-size: clamp(2.6rem, 8.5vw, 8.5rem); line-height: 1.05; margin-top: 16px; white-space: nowrap; }
 .l1, .l2 { display: block; }
 .l2 { padding-top: 1.95em; } /* مكان للعربية فوق الكشيدة */

@@ -74,7 +74,7 @@ onMounted(() => {
     // العنوان بيصغر ويطلع لفوق أول ما السكشن يثبت، عشان القدرة تاخد المسرح
     gsap.to('.head', { scale: 0.62, yPercent: -18, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top top', end: '+=60%', scrub: true } })
   })
-  io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !scene) boot() }, { rootMargin: '600px' })
+  io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !scene) boot() }, { rootMargin: '250% 0px' })
   io.observe(root.value)
 })
 onBeforeUnmount(() => { st?.kill(); ctx?.revert(); io?.disconnect(); ro?.disconnect(); scene?.dispose(); if (onMove) removeEventListener('pointermove', onMove) })
@@ -117,7 +117,7 @@ onBeforeUnmount(() => { st?.kill(); ctx?.revert(); io?.disconnect(); ro?.disconn
 
 <style scoped>
 .pot { position: relative; }
-.stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .glow { position: absolute; inset: 0; background: radial-gradient(50% 55% at 50% 62%, var(--glow), transparent 70%); transition: background 1s; }
 .ghost {
   position: absolute; left: 50%; top: 56%; translate: -50% -50%; font-size: min(70vh, 60vw); line-height: 1;

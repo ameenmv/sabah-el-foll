@@ -14,6 +14,8 @@ import Game from './components/Game.vue'
 import Ending from './components/Ending.vue'
 
 gsap.registerPlugin(ScrollTrigger)
+// شريط Safari لما يظهر ويختفي مايخليش الصفحة تعيد الحسابات وتنط
+ScrollTrigger.config({ ignoreMobileResize: true })
 let lenis, tick, io
 const scrolled = ref(false)
 const links = [['#story', 'الحكاية'], ['#pot', 'القدرة'], ['#queue', 'الطابور'], ['#game', 'العب']]
@@ -21,6 +23,9 @@ const onScroll = () => { scrolled.value = scrollY > 40 }
 
 onMounted(() => {
   addEventListener('scroll', onScroll, { passive: true })
+  // نحمّل الـ 3D في الخلفية بدري، عشان لما توصل للقدرة أو الساندوتش يكونوا جاهزين
+  const warm = () => { import('./three/pot.js'); import('./three/sandwich.js') }
+  addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1500)), { once: true })
   // الماركر الأصفر بيتمسح أول ما الكلمة تدخل الشاشة
   io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -25% 0px' })
   document.querySelectorAll('.mark').forEach((m) => io.observe(m))

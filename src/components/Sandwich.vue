@@ -66,7 +66,7 @@ onMounted(() => {
     trigger: root.value, start: 'top top', end: 'bottom bottom',
     onUpdate: (s) => { p.value = s.progress; scene?.progress(s.progress) },
   })
-  io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !scene) boot() }, { rootMargin: '800px' })
+  io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !scene) boot() }, { rootMargin: '250% 0px' })
   io.observe(root.value)
 })
 onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.dispose(); if (onMove) removeEventListener('pointermove', onMove) })
@@ -110,7 +110,7 @@ onBeforeUnmount(() => { st?.kill(); io?.disconnect(); ro?.disconnect(); scene?.d
 
 <style scoped>
 .sw { height: 560vh; position: relative; background: #17120E; color: #F6F1E7; }
-.stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.stick { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .gl.on { opacity: 1; }
 .poster { position: absolute; left: 50%; top: 50%; width: min(46vh, 70vw); translate: -50% -50%; filter: drop-shadow(0 30px 40px #0008); }

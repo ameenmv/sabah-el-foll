@@ -209,9 +209,10 @@ export function createSandwichScene(canvas) {
 
   function frame(now) {
     raf = requestAnimationFrame(frame)
-    const dt = Math.min((now - last) / 1000, 0.05); last = now
+    const dt = Math.min((now - last) / 1000, 0.1); last = now
     const t = now / 1000
-    p += (target - p) * Math.min(1, dt * 5)
+    // بيلحق السكرول بسرعة، ولو قرّب جدًا يقفل عليه على طول
+    p += (target - p) * Math.min(1, dt * 9); if (Math.abs(target - p) < 0.001) p = target
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05
 
     const open = ss(0.12, 0.42, p) * (1 - ss(0.7, 0.82, p))
