@@ -35,3 +35,7 @@ public/img/       الصور المضغوطة WebP (بتتعمل بـ npm run im
 
 ---
 مشروع شخصي، مستوحى من عربيات الفول في كل شارع مصري.
+
+## النشر (لسه ما اتعملش)
+- الهدف: مشروع Vercel باسم **sabahelfoll** ← `sabahelfoll.vercel.app`، ومربوط بالريبو ده (Framework: Vite، والـ Build: `npm run build`، والـ Output: `dist`).
+- السجل الكامل والخطوات الجاية: [frontend-design/docs/SESSION-LOG.md](https://github.com/ameenmv/frontend-design/blob/main/docs/SESSION-LOG.md)
