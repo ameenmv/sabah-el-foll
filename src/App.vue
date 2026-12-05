@@ -34,7 +34,15 @@ onMounted(() => {
     const q = new URLSearchParams(location.search), id = q.get('at')
     if (id) setTimeout(() => { const el = document.getElementById(id); if (el) { scrollTo(0, el.offsetTop + (el.offsetHeight - innerHeight) * Number(q.get('f') || 0)); ScrollTrigger.update() } }, 1200)
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || (import.meta.env.DEV && new URLSearchParams(location.search).has('at'))) return
+  // اللمس (آيفون/أندرويد): نسيب سكرول المتصفح الأصلي من غير Lenis، لأنه بيتلخبط مع شريط Safari وزخم السحب
+  const touch = matchMedia('(pointer: coarse)').matches
+  if (touch) {
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+      const t = document.querySelector(a.getAttribute('href')); if (!t) return
+      e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 20, behavior: 'smooth' })
+    }))
+  }
+  if (touch || matchMedia('(prefers-reduced-motion: reduce)').matches || (import.meta.env.DEV && new URLSearchParams(location.search).has('at'))) return
   lenis = new Lenis({ lerp: 0.1 })
   lenis.on('scroll', ScrollTrigger.update)
   tick = (t) => lenis.raf(t * 1000)
