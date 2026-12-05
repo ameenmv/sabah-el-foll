@@ -21,7 +21,7 @@ function apply() {
   houses.value.style.transform = `translate3d(${mx * -14}px, ${my * -8}px, 0) scale(${1 + k * 0.55})`
   say.value.style.transform = `translate3d(${mx * -18}px, ${-k * 60}px, 0) scale(${1 + k * 0.25})`
   cart.value.style.transform = `translate3d(${mx * -26}px, ${lerp(12, 4, k)}%, 0) scale(${lerp(0.62, 1.9, k)})`
-  people.value.style.transform = `translate3d(calc(${mx * -40}px + ${ss(0.2, 0.6, p) * 70}vw), ${my * -10}px, 0) scale(${1 + k * 0.35})`
+  people.value.style.transform = `translate3d(${mx * -40}px, ${my * -10}px, 0) scale(${1 + k * 0.35})`
   const out = 1 - ss(0.5, 0.62, p), l2 = ss(0.24, 0.34, p) * out
   l1El.value.style.opacity = ss(0, 0.06, p) * out
   l2El.value.style.opacity = l2
